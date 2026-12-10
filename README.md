@@ -96,15 +96,57 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 The debug APK is signed with the standard debug key, so it installs anywhere.
-For a release build use `./gradlew assembleRelease` and sign the unsigned APK with
-your own keystore.
-
-Prebuilt APKs are attached to every [GitHub release](../../releases). Pushing a
+Release builds are signed automatically when a keystore is available (see below).
+Prebuilt APKs are attached to every [GitHub release](../../releases); pushing a
 `v*` tag triggers `.github/workflows/release.yml`, which builds the APK and
-publishes it on the release. Configure the optional repository secrets
-`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and
-`RELEASE_KEY_PASSWORD` to produce a signed release APK; without them the workflow
-attaches a debug-signed build.
+publishes it on the release.
+
+### Release signing
+
+The release keystore lives in `keystore/` in the project root and is git-ignored,
+together with `keystore/keystore.properties`. Gradle reads that properties file
+for local `assembleRelease` builds; the workflow reads the same values from
+repository secrets instead.
+
+Create a new keystore (valid for ~27 years, PKCS12):
+
+```bash
+mkdir -p keystore
+keytool -genkeypair -v -keystore keystore/release.keystore -storetype PKCS12 \
+  -alias hdmiswitch -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=HDMISwitch, O=Lucifer7535, C=US"
+```
+
+Then create `keystore/keystore.properties`:
+
+```properties
+storeFile=release.keystore
+storePassword=your-store-password
+keyAlias=hdmiswitch
+keyPassword=your-key-password
+```
+
+Where each GitHub secret comes from:
+
+| Secret | Value |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | The keystore file as one Base64 line: `base64 -w0 keystore/release.keystore` |
+| `RELEASE_KEYSTORE_PASSWORD` | `storePassword` from the properties file |
+| `RELEASE_KEY_ALIAS` | `keyAlias` from the properties file (here `hdmiswitch`) |
+| `RELEASE_KEY_PASSWORD` | `keyPassword` from the properties file |
+
+Set them with the CLI (never commit the keystore or its passwords):
+
+```bash
+gh secret set RELEASE_KEYSTORE_BASE64   --body "$(base64 -w0 keystore/release.keystore)"
+gh secret set RELEASE_KEYSTORE_PASSWORD --body "your-store-password"
+gh secret set RELEASE_KEY_ALIAS         --body "hdmiswitch"
+gh secret set RELEASE_KEY_PASSWORD      --body "your-key-password"
+```
+
+Without those secrets the workflow falls back to a debug-signed APK.
+Keep a backup of the keystore: Android only accepts updates signed with the same
+key.
 
 ### Versions
 

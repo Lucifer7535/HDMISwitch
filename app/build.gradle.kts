@@ -1,17 +1,34 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
-val releaseKeystoreFile = System.getenv("KEYSTORE_FILE")
+val keystorePropertiesFile = rootProject.file("keystore/keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val configuredKeystorePath: String? = System.getenv("KEYSTORE_FILE")
+    ?: keystoreProperties.getProperty("storeFile")
+val releaseKeystoreFile = configuredKeystorePath?.let { path ->
+    val candidate = file(path)
+    if (candidate.isAbsolute) candidate else keystorePropertiesFile.parentFile.resolve(path)
+}
 val releaseKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
+    ?: keystoreProperties.getProperty("storePassword")
 val releaseKeyAlias = System.getenv("KEY_ALIAS")
+    ?: keystoreProperties.getProperty("keyAlias")
 val releaseKeyPassword = System.getenv("KEY_PASSWORD")
-val hasReleaseKeystore = !releaseKeystoreFile.isNullOrBlank() &&
+    ?: keystoreProperties.getProperty("keyPassword")
+val hasReleaseKeystore = releaseKeystoreFile != null &&
+    releaseKeystoreFile.exists() &&
     !releaseKeystorePassword.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
-    !releaseKeyPassword.isNullOrBlank() &&
-    file(releaseKeystoreFile).exists()
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "dev.dedsec.autohdmi"
@@ -28,7 +45,7 @@ android {
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
-                storeFile = file(releaseKeystoreFile!!)
+                storeFile = releaseKeystoreFile
                 storePassword = releaseKeystorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
