@@ -7,6 +7,19 @@ input on boot — including a cold start after a power cut — or on demand.
 
 ---
 
+## Screenshots
+
+| Home — pick the input | Settings |
+|---|---|
+| <img src="assets/home_brand.png" width="640" alt="Home screen with HDMI 1, HDMI 2 and HDMI 3 port cards; HDMI 1 is selected"> | <img src="assets/settings_brand.png" width="640" alt="Settings screen with auto-switch, launch on boot and startup delay options"> |
+
+The home screen lists every HDMI input the device exposes. Left/right selects a
+port, centre saves it as the boot target, and **Switch now** runs the strategy
+chain immediately. Settings holds the boot behaviour, the 0–30 s startup delay,
+the accessibility helper and diagnostics.
+
+---
+
 ## What it does
 
 ### Features
@@ -86,6 +99,13 @@ The debug APK is signed with the standard debug key, so it installs anywhere.
 For a release build use `./gradlew assembleRelease` and sign the unsigned APK with
 your own keystore.
 
+Prebuilt APKs are attached to every [GitHub release](../../releases). Pushing a
+`v*` tag triggers `.github/workflows/release.yml`, which builds the APK and
+publishes it on the release. Configure the optional repository secrets
+`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and
+`RELEASE_KEY_PASSWORD` to produce a signed release APK; without them the workflow
+attaches a debug-signed build.
+
 ### Versions
 
 | Component | Version |
@@ -127,4 +147,31 @@ adb reboot
 
 ## License
 
+MIT — see [LICENSE](LICENSE).
 
+```
+MIT License
+
+Copyright (c) 2026 Lucifer7535
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+OEM broadcast actions were observed during development; they may change with
+firmware updates.
