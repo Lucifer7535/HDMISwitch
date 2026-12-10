@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HDMISwitch</string>
+
+    <!-- Status card -->
+    <string name="status_unknown">Checking device capabilities…</string>
+    <string name="status_supported">Direct HDMI switching looks supported</string>
+    <string name="status_fallback">Fallback switching only</string>
+    <string name="status_unsupported">This device does not expose HDMI switching</string>
+    <string name="status_inputs">TvInputManager HDMI inputs: %1$d</string>
+    <string name="status_routes">MediaRouter live routes: %1$d</string>
+    <string name="status_oem">OEM hook: %1$s</string>
+    <string name="status_root">Root key injection: %1$s</string>
+    <string name="status_accessibility">Accessibility fallback: %1$s</string>
+    <string name="status_cec">HDMI-CEC playback: %1$s</string>
+    <string name="status_not_a_panel">This looks like a set-top box rather than a TV panel. HDMI-CEC or an OEM hook is the realistic path here.</string>
+    <string name="status_warning">The expected switching method is unavailable on this device. See the in-app guide and the README compatibility table.</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+
+    <!-- Settings -->
+    <string name="section_input">HDMI input</string>
+    <string name="label_target_input">Target HDMI input</string>
+    <string name="label_auto_switch">Auto-switch on boot</string>
+    <string name="desc_auto_switch">Switch to the selected input after the TV finishes booting, including after a power cut.</string>
+    <string name="label_launch_app">Launch app on boot</string>
+    <string name="desc_launch_app">Also open HDMISwitch after boot. Android may block background launches, in which case a notification is shown.</string>
+    <string name="label_keep_overlay">Keep input overlay open</string>
+    <string name="desc_keep_overlay">When switching through TvInputManager, keep the fullscreen TvView session alive until you press Back.</string>
+    <string name="label_retry">Keep retrying</string>
+    <string name="desc_retry">Retry up to five times if the TV is still booting. Otherwise try once.</string>
+    <string name="label_delay">Startup delay</string>
+    <string name="seconds_value">%1$d s</string>
+    <string name="test_now">Test now</string>
+    <string name="test_running">Switching…</string>
+    <string name="test_success">Success via %1$s (%2$s)</string>
+    <string name="test_failure">Failed via %1$s: %2$s</string>
+    <string name="test_unsupported">Not supported: %1$s</string>
+    <string name="accessibility_guide">Accessibility &amp; root guide</string>
+    <string name="log_title">Recent attempts</string>
+    <string name="log_empty">No attempts yet.</string>
+    <string name="port_dialog_title">Select HDMI input</string>
+    <string name="port_entry">%1$s — %2$s</string>
+
+    <!-- Overlay -->
+    <string name="overlay_hint">%1$s — press Back to exit</string>
+
+    <!-- Notifications -->
+    <string name="notif_switching_title">HDMISwitch</string>
+    <string name="notif_switching_text">Waiting to switch the TV input…</string>
+    <string name="notif_countdown">Switching to %1$s in %2$d s</string>
+    <string name="notif_switching_to">Switching to %1$s…</string>
+    <string name="countdown_title">Switching to %1$s</string>
+    <string name="countdown_unit">seconds</string>
+    <string name="countdown_hint">Press Back to hide this screen</string>
+    <string name="notif_launch_title">HDMISwitch is ready</string>
+    <string name="notif_launch_text">Open the app to switch the input.</string>
+    <string name="channel_switch_name">Switch status</string>
+    <string name="channel_switch_description">Quiet status while HDMISwitch waits for the TV.</string>
+    <string name="channel_countdown_name">Switch countdown</string>
+    <string name="channel_countdown_description">Shows which HDMI input HDMISwitch is about to select after boot.</string>
+    <string name="channel_launch_name">Launch on boot</string>
+    <string name="channel_launch_description">Shown when Android blocks the app from opening itself after boot.</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">HDMISwitch input picker helper</string>
+    <string name="accessibility_service_description">Lets HDMISwitch click the TV\'s own input picker when the panel exposes no public switching API. The service only acts after you start a guided switch, and only taps an entry that matches the HDMI input you chose.</string>
+    <string name="toast_guided_clicked">Clicked %1$s in the input picker</string>
+    <string name="toast_guided_waiting">Open the TV input picker now, then choose %1$s.</string>
+    <string name="toast_service_disabled">Enable the accessibility helper first.</string>
+
+    <!-- Guide -->
+    <string name="guide_title">Accessibility &amp; root fallbacks</string>
+    <string name="guide_body">Android does not let a normal app inject key events: INJECT_EVENTS is a signature-level permission. Two fallbacks exist.\n\n1. Root / kiosk device\nHDMISwitch runs “su -c input keyevent 243…246” automatically. Nothing else is required and the setting is detected on start.\n\n2. Accessibility UI automation\nEnable the helper below. Press Input/Source on your remote to open the TV\'s own input picker, then the helper taps the matching HDMI entry.\n\nSome TVs (including several Xiaomi models) ship no Accessibility screen at all. If the buttons below cannot open one, this screen shows the ADB command that enables the helper instead.\n\nThe helper never reads personal data. It only looks for a node labelled like the HDMI input you selected, and only while a guided switch is running.</string>
+    <string name="open_accessibility_settings">Open accessibility settings</string>
+    <string name="start_guided_switch">Start guided switch</string>
+    <string name="guided_status_idle">Ready to switch to %1$s. Press Start guided switch, then open the TV input picker.</string>
+    <string name="guided_status_running">Waiting for the TV input picker… press Input/Source on your remote.</string>
+    <string name="guided_status_done">Guided switch finished.</string>
+    <string name="accessibility_settings_missing_title">Accessibility settings not available</string>
+    <string name="accessibility_settings_missing_body">This TV does not expose an Accessibility settings screen that the app can open. Several Xiaomi/PatchWall models ship without one at all.\n\nOpen Settings → Device Preferences → Accessibility if your TV has it, or enable the helper from a computer over ADB:\n\nadb shell settings put secure enabled_accessibility_services dev.dedsec.autohdmi/dev.dedsec.autohdmi.service.HdmiAccessibilityService\nadb shell settings put secure accessibility_enabled 1</string>
+    <string name="open_tv_settings">Open TV settings</string>
+
+    <!-- Home screen -->
+    <string name="menu">Open settings</string>
+    <string name="boot_status">Auto-switch on boot: %1$s</string>
+    <string name="toggle_on">ON</string>
+    <string name="toggle_off">OFF</string>
+    <string name="no_ports_title">No HDMI ports to configure on device</string>
+    <string name="no_ports_body">This device does not report any HDMI inputs through TvInputManager. If it is a set-top box, a streaming stick, or a TV that hides its inputs, there is nothing to configure here. Open Settings → Diagnostics for details.</string>
+    <string name="selected_badge">✓ Selected</string>
+    <string name="switch_now">Switch now</string>
+    <string name="last_result">Last switch: %1$s</string>
+    <string name="warning_fallback">Fallback switching only. Direct HDMI selection is not exposed on this device; the app will try OEM hooks, HDMI-CEC or the accessibility helper.</string>
+    <string name="warning_unsupported">No HDMI switching method was found on this device. Open Settings → Diagnostics for details.</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back_hint">Press Back to return to the input list</string>
+    <string name="section_behaviour">Behaviour</string>
+    <string name="section_fallback">Fallbacks</string>
+    <string name="delay_input_hint">15</string>
+    <string name="delay_hint">Use left / right on the remote to change the delay. 0 switches immediately after boot.</string>
+    <string name="delay_accessibility">Startup delay: %1$d seconds</string>
+    <string name="seconds_short">sec</string>
+    <string name="accessibility_row_title">Accessibility helper</string>
+    <string name="accessibility_row_desc">Enable the helper to click the TV\'s own input picker on panels without a switching API.</string>
+    <string name="accessibility_status_enabled">Enabled</string>
+    <string name="accessibility_status_disabled">Disabled</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="about">About</string>
+    <string name="about_open">Open</string>
+    <string name="about_version">HDMISwitch %1$s (build %2$d)</string>
+    <string name="about_package">Package: %1$s</string>
+    <string name="about_device">Device: %1$s %2$s (API %3$d)</string>
+    <string name="about_footer">OEM behaviour differs. Check the README compatibility table.</string>
+</resources>

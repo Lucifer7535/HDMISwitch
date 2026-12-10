@@ -1,0 +1,142 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Boot handling, including cold starts after a power cut. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Used by SwitchRetryService for the delayed/retried switch. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Optional "launch app on boot" notification fallback (API 33+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional: required only for the background-activity-launch workaround. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- TV app, also installable on phones for debugging. -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.hdmi.cec"
+        android:required="false" />
+
+    <!-- Needed to enumerate TvInputService implementations and TV launchers on API 30+. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Verified OEM hook on Jio set-top boxes (see OemProfiles). -->
+        <intent>
+            <action android:name="com.rjil.jiostbsetting.HDMI_MODE" />
+        </intent>
+        <package android:name="com.iwedia.ui.rjio.launcher.reliance" />
+        <package android:name="com.iwedia.tvinput" />
+    </queries>
+
+    <application
+        android:name=".AutoHdmiApp"
+        android:allowBackup="true"
+        android:directBootAware="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AutoHdmi"
+        android:installLocation="internalOnly"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:banner="@drawable/tv_banner"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AutoHdmi">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Hosts the TvView session used by the TvInputManager passthrough strategy. -->
+        <activity
+            android:name=".ui.InputOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AutoHdmi.Overlay" />
+
+        <!-- On-screen countdown during the boot delay. -->
+        <activity
+            android:name=".ui.CountdownActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:taskAffinity="dev.dedsec.autohdmi.countdown"
+            android:theme="@style/Theme.AutoHdmi.Countdown" />
+
+        <activity
+            android:name=".ui.AccessibilityGuideActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AutoHdmi" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AutoHdmi" />
+
+        <!-- Survives light sleep; also receives the direct-boot broadcast. -->
+        <receiver
+            android:name=".boot.BootReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Optional foreground service: waits out the boot delay, retries on slow TVs. -->
+        <service
+            android:name=".service.SwitchRetryService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Waits for the TV system to settle after boot, then selects the configured HDMI input." />
+        </service>
+
+        <!-- Fallback strategy: click the OEM input picker (requires user enablement). -->
+        <service
+            android:name=".service.HdmiAccessibilityService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+    </application>
+</manifest>
