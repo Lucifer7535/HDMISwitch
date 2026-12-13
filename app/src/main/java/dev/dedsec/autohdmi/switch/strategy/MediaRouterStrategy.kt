@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
  */
 class MediaRouterStrategy(private val context: Context) : HdmiSwitcher {
 
-    override val name: String = "MediaRouter"
+    override val name: String = NAME
 
     override suspend fun isAvailable(target: SwitchTarget): Boolean {
         return withContext(Dispatchers.Main) { findRoute(target) != null }
@@ -52,13 +52,17 @@ class MediaRouterStrategy(private val context: Context) : HdmiSwitcher {
      */
     private suspend fun findRoute(target: SwitchTarget): MediaRouter.RouteInfo? {
         val router = MediaRouter.getInstance(context)
-        repeat(3) { attempt ->
+        repeat(2) { attempt ->
             val route = router.routes.firstOrNull {
                 PortMatch.routeMatches(target.port, it.id, it.name ?: "", target)
             }
             if (route != null) return route
-            if (attempt < 2) delay(400)
+            if (attempt < 1) delay(250)
         }
         return null
+    }
+
+    companion object {
+        const val NAME = "MediaRouter"
     }
 }

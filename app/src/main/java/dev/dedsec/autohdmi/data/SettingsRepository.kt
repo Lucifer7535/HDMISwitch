@@ -59,6 +59,32 @@ class SettingsRepository(context: Context) {
         get() = prefs.getString(KEY_CUSTOM_EXTRAS, null)
         set(value) = prefs.edit().putString(KEY_CUSTOM_EXTRAS, value).apply()
 
+    // ---------------------------------------------------------------- updates
+
+    var autoUpdateCheck: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_UPDATE, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
+
+    /** Last attempt, successful or not; throttles automatic checks. */
+    var lastUpdateAttempt: Long
+        get() = prefs.getLong(KEY_UPDATE_ATTEMPT, 0L)
+        set(value) = prefs.edit().putLong(KEY_UPDATE_ATTEMPT, value).apply()
+
+    /** Last successful check. */
+    var lastUpdateCheck: Long
+        get() = prefs.getLong(KEY_UPDATE_CHECK, 0L)
+        set(value) = prefs.edit().putLong(KEY_UPDATE_CHECK, value).apply()
+
+    /** Version offered by the last successful check. */
+    var lastUpdateVersion: String?
+        get() = prefs.getString(KEY_UPDATE_VERSION, null)
+        set(value) = prefs.edit().putString(KEY_UPDATE_VERSION, value).apply()
+
+    /** Version the user explicitly postponed, so auto-prompts stay quiet. */
+    var dismissedUpdateVersion: String?
+        get() = prefs.getString(KEY_UPDATE_DISMISSED, null)
+        set(value) = prefs.edit().putString(KEY_UPDATE_DISMISSED, value).apply()
+
     var targetPort: HdmiPort
         get() = HdmiPort.fromNumber(portNumber) ?: HdmiPort.HDMI1
         set(value) {
@@ -112,11 +138,6 @@ class SettingsRepository(context: Context) {
      */
     fun noteAttemptStarted(now: Long = System.currentTimeMillis()) {
         prefs.edit().putLong(KEY_ATTEMPT_AT, now).apply()
-    }
-
-    fun attemptInFlightOrRecent(triggerAt: Long, now: Long): Boolean {
-        val attemptAt = attemptAt()
-        return attemptAt >= triggerAt && now - attemptAt in 0..RETRY_WINDOW
     }
 
     fun attemptAt(): Long = prefs.getLong(KEY_ATTEMPT_AT, 0L)
@@ -203,7 +224,6 @@ class SettingsRepository(context: Context) {
         const val DEFAULT_DELAY = 15
         private const val MAX_LOG_LINES = 8
         private const val FIVE_MINUTES = 5 * 60 * 1000L
-        private const val RETRY_WINDOW = 2 * 60 * 1000L
 
         const val ACTION_USER_UNLOCKED = "android.intent.action.USER_UNLOCKED"
         const val ACTION_LOCKED_BOOT_COMPLETED = "android.intent.action.LOCKED_BOOT_COMPLETED"
@@ -218,6 +238,11 @@ class SettingsRepository(context: Context) {
         private const val KEY_RETRY = "aggressive_retry"
         private const val KEY_CUSTOM_ACTION = "custom_oem_action"
         private const val KEY_CUSTOM_EXTRAS = "custom_oem_extras"
+        private const val KEY_AUTO_UPDATE = "auto_update_check"
+        private const val KEY_UPDATE_ATTEMPT = "update_attempt_at"
+        private const val KEY_UPDATE_CHECK = "update_checked_at"
+        private const val KEY_UPDATE_VERSION = "update_version"
+        private const val KEY_UPDATE_DISMISSED = "update_dismissed_version"
         private const val KEY_LAST_SUCCESS = "last_success"
         private const val KEY_LAST_STRATEGY = "last_strategy"
         private const val KEY_LAST_DETAIL = "last_detail"

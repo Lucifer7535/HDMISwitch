@@ -19,7 +19,7 @@ import java.lang.reflect.Proxy
  */
 class CecStrategy(private val context: Context) : HdmiSwitcher {
 
-    override val name: String = "HDMI-CEC"
+    override val name: String = NAME
 
     override suspend fun isAvailable(target: SwitchTarget): Boolean = withContext(Dispatchers.IO) {
         playbackClient() != null
@@ -47,4 +47,8 @@ class CecStrategy(private val context: Context) : HdmiSwitcher {
         val manager = context.getSystemService("hdmi_control") ?: return@runCatching null
         manager.javaClass.getMethod("getPlaybackClient").invoke(manager)
     }.onFailure { AppLog.d("CEC unavailable: ${it.message}") }.getOrNull()
+
+    companion object {
+        const val NAME = "HDMI-CEC"
+    }
 }

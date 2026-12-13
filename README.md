@@ -33,6 +33,7 @@ Automatically switches the HDMI input to your selected port.
 - **Optional launch on boot** — Can launch on boot, with a notification as a fallback.
 - **Remote-friendly** — Works on TV-style launchers and navigates entirely with a remote's direction pad.
 - **HDMI port tiles** — Displays HDMI port tiles you can select and configure.
+- **In-app updates** — Checks the GitHub release page once a day, or on demand from Settings, and hands the new APK to the Android installer.
 
 ## Project structure
 
@@ -61,18 +62,24 @@ app/src/main/
 │   ├── service/
 │   │   ├── SwitchRetryService.kt      delay + retries, foreground service
 │   │   └── HdmiAccessibilityService.kt
+│   ├── update/
+│   │   ├── UpdateChecker.kt           GitHub release feed + version compare
+│   │   ├── UpdateInstaller.kt         download, APK/signature check, installer
+│   │   ├── UpdateJobService.kt        daily background check scheduler
+│   │   └── UpdateNotifier.kt          "update available" notification
 │   ├── ui/
 │   │   ├── MainActivity.kt            port tiles, status, switch-now
 │   │   ├── PortCardAdapter.kt         large D-pad focusable port cards
 │   │   ├── SettingsActivity.kt        hamburger menu screen
 │   │   ├── InputOverlayActivity.kt    fullscreen TvView
+│   │   ├── UpdateController.kt        update dialogs, download progress
 │   │   ├── CountdownActivity.kt       on-screen countdown before the switch
 │   │   └── AccessibilityGuideActivity.kt
 │   └── util/                          logging, process timeout helper
 └── res/
     ├── layout/activity_main.xml, activity_settings.xml, activity_guide.xml, activity_countdown.xml, item_port.xml
     ├── values/strings.xml, colors.xml, themes.xml
-    ├── xml/accessibility_service_config.xml
+    ├── xml/accessibility_service_config.xml, update_paths.xml
     └── drawable-nodpi/tv_banner.png, mipmap-*/ic_launcher.png
 
 app/src/debug/                          debug-only broadcast trigger
@@ -95,8 +102,10 @@ echo "sdk.dir=/path/to/Android/sdk" > local.properties
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug APK is signed with the standard debug key, so it installs anywhere.
-Release builds are signed automatically when a keystore is available (see below).
+When a release keystore is configured, debug builds reuse it so `adb install -r`
+updates a release install in place and keeps app data; otherwise they fall back
+to the standard debug key. Release builds are signed automatically when a
+keystore is available (see below).
 Prebuilt APKs are attached to every [GitHub release](../../releases); pushing a
 `v*` tag triggers `.github/workflows/release.yml`, which builds the APK and
 publishes it on the release.

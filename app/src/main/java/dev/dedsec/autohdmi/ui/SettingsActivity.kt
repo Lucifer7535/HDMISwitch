@@ -16,12 +16,14 @@ import dev.dedsec.autohdmi.data.SettingsRepository
 import dev.dedsec.autohdmi.databinding.ActivitySettingsBinding
 import dev.dedsec.autohdmi.switch.Capabilities
 import dev.dedsec.autohdmi.switch.CapabilityProbe
+import dev.dedsec.autohdmi.update.UpdateScheduler
 import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var repo: SettingsRepository
+    private lateinit var updates: UpdateController
     private var capabilities: Capabilities? = null
     private var syncing = false
 
@@ -30,6 +32,9 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         repo = SettingsRepository(this)
+        updates = UpdateController(this, repo)
+        updates.onStateChanged = { renderUpdateState() }
+        if (repo.autoUpdateCheck) UpdateScheduler.schedule(this)
 
         bindToggles()
         bindDelay()
@@ -38,7 +43,9 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, AccessibilityGuideActivity::class.java))
         }
         binding.aboutRow.setOnClickListener { showAbout() }
+        binding.updateRow.setOnClickListener { updates.check(manual = true) }
 
+        renderUpdateState()
         updateAccessibilityStatus()
     }
 
@@ -47,8 +54,18 @@ class SettingsActivity : AppCompatActivity() {
         updateToggles()
         updateBootSummary()
         updateAccessibilityStatus()
+        renderUpdateState()
         CapabilityProbe.invalidate()
         refreshDiagnostics()
+
+        if (intent?.getBooleanExtra(EXTRA_CHECK_UPDATES, false) == true) {
+            intent?.removeExtra(EXTRA_CHECK_UPDATES)
+            updates.check(manual = true)
+        } else {
+            // Refresh quietly when the last check is more than a day old; the
+            // row updates and the user can start the install from there.
+            updates.autoCheck(prompt = false)
+        }
     }
 
     private fun bindToggles() {
@@ -56,7 +73,8 @@ class SettingsActivity : AppCompatActivity() {
             binding.autoSwitchRow to binding.autoSwitchToggle,
             binding.launchRow to binding.launchToggle,
             binding.overlayRow to binding.overlayToggle,
-            binding.retryRow to binding.retryToggle
+            binding.retryRow to binding.retryToggle,
+            binding.autoUpdateRow to binding.autoUpdateToggle
         ).forEach { (row, toggle) ->
             row.setOnClickListener { toggle.isChecked = !toggle.isChecked }
         }
@@ -68,6 +86,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.launchToggle.setOnCheckedChangeListener { _, value -> repo.launchOnBoot = value }
         binding.overlayToggle.setOnCheckedChangeListener { _, value -> repo.keepOverlay = value }
         binding.retryToggle.setOnCheckedChangeListener { _, value -> repo.aggressiveRetry = value }
+        binding.autoUpdateToggle.setOnCheckedChangeListener { _, value ->
+            repo.autoUpdateCheck = value
+            if (value) UpdateScheduler.schedule(this) else UpdateScheduler.cancel(this)
+        }
     }
 
     private fun updateToggles() {
@@ -75,6 +97,19 @@ class SettingsActivity : AppCompatActivity() {
         binding.launchToggle.isChecked = repo.launchOnBoot
         binding.overlayToggle.isChecked = repo.keepOverlay
         binding.retryToggle.isChecked = repo.aggressiveRetry
+        binding.autoUpdateToggle.isChecked = repo.autoUpdateCheck
+    }
+
+    private fun renderUpdateState() {
+        binding.updateHint.text = updates.statusText()
+        binding.updateAction.text = updates.actionText()
+        binding.updateAction.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (updates.state is UpdateController.State.Available) R.color.success
+                else R.color.accent
+            )
+        )
     }
 
     private fun updateBootSummary() {
@@ -194,5 +229,9 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ -> Toast.makeText(this, R.string.about_footer, Toast.LENGTH_LONG).show() }
             .show()
+    }
+
+    companion object {
+        const val EXTRA_CHECK_UPDATES = "extra_check_updates"
     }
 }

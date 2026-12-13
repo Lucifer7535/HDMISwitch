@@ -19,6 +19,7 @@ import dev.dedsec.autohdmi.switch.SwitchEngine
 import dev.dedsec.autohdmi.switch.SwitchOutcome
 import dev.dedsec.autohdmi.switch.SwitchTarget
 import dev.dedsec.autohdmi.switch.TargetResolver
+import dev.dedsec.autohdmi.update.UpdateScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,6 +29,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var repo: SettingsRepository
     private lateinit var adapter: PortCardAdapter
+    private lateinit var updates: UpdateController
     private val engine by lazy { SwitchEngine(this) }
 
     private var capabilities: Capabilities? = null
@@ -39,6 +41,10 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         repo = SettingsRepository(this)
+        updates = UpdateController(this, repo)
+        // Keep the daily background check registered; this is deliberately not
+        // done in Application.onCreate, which also runs on the boot path.
+        if (repo.autoUpdateCheck) UpdateScheduler.schedule(this)
 
         adapter = PortCardAdapter { choice -> selectPort(choice) }
         binding.portGrid.apply {
@@ -63,6 +69,9 @@ class MainActivity : AppCompatActivity() {
         updateBootStatus()
         CapabilityProbe.invalidate()
         refresh()
+        // Once a day, quietly ask GitHub whether a newer release exists and
+        // offer it in a dialog when there is one.
+        updates.autoCheck(prompt = true)
     }
 
     // ------------------------------------------------------------------ ports

@@ -6,7 +6,9 @@ import dev.dedsec.autohdmi.data.HdmiPort
 data class SwitchTarget(
     val port: HdmiPort,
     val inputId: String? = null,
-    val inputLabel: String? = null
+    val inputLabel: String? = null,
+    /** Resolved once by TargetResolver so strategies do not re-enumerate TvInputManager. */
+    val input: HdmiInputRef? = null
 ) {
     val displayLabel: String get() = inputLabel ?: port.label
 }

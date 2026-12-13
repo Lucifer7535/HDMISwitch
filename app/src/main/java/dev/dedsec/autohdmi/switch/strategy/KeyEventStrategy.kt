@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
  */
 class KeyEventStrategy(private val context: Context) : HdmiSwitcher {
 
-    override val name: String = "Key injection"
+    override val name: String = NAME
 
     private val injector = RootKeyInjector.shared()
 
@@ -36,5 +36,9 @@ class KeyEventStrategy(private val context: Context) : HdmiSwitcher {
         } else {
             SwitchOutcome.Failure(name, "keycode $keyCode was rejected")
         }
+    }
+
+    companion object {
+        const val NAME = "Key injection"
     }
 }

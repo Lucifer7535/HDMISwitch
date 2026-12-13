@@ -52,11 +52,22 @@ class AutoHdmiApp : Application() {
             description = getString(R.string.channel_launch_description)
         }
         manager.createNotificationChannel(launchChannel)
+
+        val updateChannel = NotificationChannel(
+            CHANNEL_UPDATES,
+            getString(R.string.channel_update_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = getString(R.string.channel_update_description)
+            setShowBadge(true)
+        }
+        manager.createNotificationChannel(updateChannel)
     }
 
     companion object {
         const val CHANNEL_SWITCH = "switch_status"
         const val CHANNEL_COUNTDOWN = "switch_countdown"
         const val CHANNEL_LAUNCH = "launch_on_boot"
+        const val CHANNEL_UPDATES = "app_updates"
     }
 }

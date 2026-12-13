@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
  */
 class OemIntentStrategy(private val context: Context) : HdmiSwitcher {
 
-    override val name: String = "OEM intent"
+    override val name: String = NAME
 
     override suspend fun isAvailable(target: SwitchTarget): Boolean = withContext(Dispatchers.IO) {
         val profile = resolveProfile() ?: return@withContext false
@@ -45,7 +45,9 @@ class OemIntentStrategy(private val context: Context) : HdmiSwitcher {
     fun resolveProfile(): OemProfile? =
         OemProfiles.resolve(context) ?: OemProfiles.custom(context)
 
-    private companion object {
-        const val CUSTOM_ID = "custom"
+    companion object {
+        const val NAME = "OEM intent"
+
+        private const val CUSTOM_ID = "custom"
     }
 }

@@ -114,4 +114,50 @@
     <string name="about_package">Package: %1$s</string>
     <string name="about_device">Device: %1$s %2$s (API %3$d)</string>
     <string name="about_footer">OEM behaviour differs. Check the README compatibility table.</string>
+
+    <!-- Updates -->
+    <string name="section_updates">Updates</string>
+    <string name="label_check_updates">Check for updates</string>
+    <string name="label_auto_update_check">Check automatically</string>
+    <string name="desc_auto_update_check">Look for a new release once a day and show a notification when one is available.</string>
+    <string name="update_action_check">Check</string>
+    <string name="update_action_checking">Checking…</string>
+    <string name="update_action_available">Update</string>
+    <string name="update_status_idle">HDMISwitch %1$s (build %2$d)</string>
+    <string name="update_status_checking">Contacting GitHub…</string>
+    <string name="update_status_up_to_date">Latest release %1$s • checked %2$s</string>
+    <string name="update_status_available">Version %1$s is available • checked %2$s</string>
+    <string name="update_status_failed">Could not check: %1$s</string>
+    <string name="update_never">never</string>
+    <string name="update_just_now">just now</string>
+    <string name="update_check_title">Check for updates</string>
+    <string name="update_checking">Contacting GitHub…</string>
+    <string name="update_check_failed_title">Update check failed</string>
+    <string name="update_up_to_date_title">You\'re up to date</string>
+    <string name="update_up_to_date">HDMISwitch %1$s is the latest published version.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">HDMISwitch %1$s is available. You have %2$s. Download size: %3$s.\n\n%4$s</string>
+    <string name="update_notes_empty">No release notes were published.</string>
+    <string name="update_size_unknown">unknown</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_release_page">Release page</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_downloading_indeterminate">Downloading…</string>
+    <string name="update_install_blocked_title">Allow app installs</string>
+    <string name="update_install_blocked">Android needs permission before HDMISwitch can start the installer. Allow “Install unknown apps” for HDMISwitch, then try again.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_installer_opened">Opening the Android installer…</string>
+    <string name="update_install_unavailable">No APK installer was found. Opening the release page instead.</string>
+    <string name="update_download_title">Update failed</string>
+    <string name="update_download_failed">%1$s\n\nThe release page also has the APK if you want to install it manually.</string>
+    <string name="update_unknown_error">Unknown error</string>
+    <string name="update_open_failed">No browser was found to open the release page.</string>
+
+    <!-- Update notifications -->
+    <string name="channel_update_name">App updates</string>
+    <string name="channel_update_description">Tells you when a new HDMISwitch release is published.</string>
+    <string name="notif_update_title">HDMISwitch %1$s is available</string>
+    <string name="notif_update_text">Open the app to download and install the update.</string>
 </resources>

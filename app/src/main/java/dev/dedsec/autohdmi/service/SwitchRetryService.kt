@@ -45,6 +45,13 @@ class SwitchRetryService : Service() {
         val trigger = intent?.getStringExtra(EXTRA_TRIGGER) ?: "manual"
         val skipDelay = intent?.getBooleanExtra(EXTRA_SKIP_DELAY, false) ?: false
         startInForeground()
+        if (switchJob?.isActive == true && trigger != DEBUG_TRIGGER) {
+            // A boot broadcast arrived while an early attempt (or another boot
+            // trigger) is still running. Let that attempt own the switch; the
+            // receiver's success check suppresses later duplicates.
+            AppLog.d("Ignoring duplicate switch trigger $trigger while one is running")
+            return START_NOT_STICKY
+        }
         switchJob?.cancel()
         switchJob = scope.launch {
             try {
@@ -199,7 +206,11 @@ class SwitchRetryService : Service() {
         private const val COUNTDOWN_START_TIMEOUT_MS = 5_000L
         const val DEBUG_TRIGGER = "debug"
 
-        fun start(context: Context, trigger: String, skipDelay: Boolean = false): Boolean {
+        fun start(
+            context: Context,
+            trigger: String,
+            skipDelay: Boolean = false
+        ): Boolean {
             val intent = Intent(context, SwitchRetryService::class.java)
                 .putExtra(EXTRA_TRIGGER, trigger)
                 .putExtra(EXTRA_SKIP_DELAY, skipDelay)
